@@ -98,7 +98,7 @@ export class SyncService {
       if (process.env.GITHUB_PERSONAL_REPO_TOKEN) {
         const personalClient = new Octokit({ auth: process.env.GITHUB_PERSONAL_REPO_TOKEN });
         const personalAccount = await personalClient.users.getAuthenticated();
-        const personalRepositories: any[] = await personalClient.paginate(personalClient.repos.listForAuthenticatedUser, { visibility: 'all', affiliation: 'owner,collaborator,organization_member', per_page: 100, type: 'all' } as any);
+        const personalRepositories: any[] = await personalClient.paginate(personalClient.repos.listForAuthenticatedUser, { visibility: 'all', affiliation: 'owner,collaborator,organization_member', per_page: 100 } as any);
         const knownIds = new Set(sources.map(source => String(source.repository.id)));
         for (const repository of dedupeExternal(personalRepositories)) { if (!knownIds.has(String(repository.id))) { sources.push({ client: personalClient, owner: repository.owner?.login || personalAccount.data.login, repository }); knownIds.add(String(repository.id)); } }
       }
