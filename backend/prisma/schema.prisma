@@ -10,9 +10,13 @@ datasource db {
 
 enum ContributionType {
   MERGED_PR
+  PR_MERGED_BY
+  PR_REVIEW
+  PR_REVIEW_COMMENT
   DIRECT_COMMIT
   ISSUE_OPENED
   ISSUE_CLOSED
+  ISSUE_COMMENT
   IDEA
 }
 
@@ -82,6 +86,7 @@ model Repository {
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   contributions Contribution[]
+  commitRecords CommitRecord[]
 
   @@index([isTracked])
 }
@@ -114,6 +119,20 @@ model Contribution {
   @@index([occurredAt])
   @@index([memberId, occurredAt])
   @@index([repositoryId, occurredAt])
+}
+
+model CommitRecord {
+  id           String     @id @default(cuid())
+  sha          String     @unique
+  repositoryId String
+  authorLogin  String?
+  authorEmail  String?
+  occurredAt   DateTime
+  isVerified   Boolean    @default(false)
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId, occurredAt])
+  @@index([repositoryId, isVerified, occurredAt])
 }
 
 model SyncLog {

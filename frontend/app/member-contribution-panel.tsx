@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowUpRight, GitCommitHorizontal, GitPullRequest, MessageSquareText } from 'lucide-react';
 import PublicSectionTooltip from './public-section-tooltips';
 
-type Row = { rank: number; rankLabel: string; member: { id: string; name: string; githubUsername?: string; designation?: string | null; avatarUrl?: string | null }; totalPoints: number; percentage: number; mergedPrs: number; commits: number; issues: number };
+type Row = { rank: number; rankLabel: string; member: { id: string; name: string; githubUsername?: string; designation?: string | null; avatarUrl?: string | null }; totalPoints: number; percentage: number; mergedPrs: number; merges: number; reviews: number; comments: number; commits: number; issues: number };
 type Props = { title: string; description: string; rows: Row[]; empty: string; colors: string[] };
 
 export default function MemberContributionPanel({ title, rows, empty, colors }: Props) {

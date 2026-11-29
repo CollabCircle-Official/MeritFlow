@@ -9,6 +9,17 @@ export class AdminService {
   members() { return this.db.member.findMany({ orderBy: { name: 'asc' } }); }
   updateMember(id: string, data: any) { return this.db.member.update({ where: { id }, data }); }
   async repositories() { const rows = await this.db.repository.findMany({ orderBy: { name: 'asc' } }); return rows.map(row => ({ ...row, githubRepoId: row.githubRepoId.toString() })); }
+  async hardDeleteRepository(id: string) {
+    const repository = await this.db.repository.findUnique({ where: { id }, select: { id: true, fullName: true, isAvailable: true } });
+    if (!repository) throw new NotFoundException('Repository not found.');
+    if (repository.isAvailable) throw new BadRequestException('Only disabled repositories can be permanently deleted.');
+    const contributionsDeleted = await this.db.$transaction(async transaction => {
+      const deleted = await transaction.contribution.deleteMany({ where: { repositoryId: id } });
+      await transaction.repository.delete({ where: { id } });
+      return deleted.count;
+    });
+    return { deleted: true, repository: repository.fullName, contributionsDeleted };
+  }
   logs() { return this.db.syncLog.findMany({ orderBy: { executedAt: 'desc' }, take: 100 }); }
   trigger(scope: 'organization' | 'personal' | 'all' = 'all', full = false) { const trigger = scope === 'organization' ? 'ADMIN_ORGANIZATION' : scope === 'personal' ? 'ADMIN_PERSONAL' : 'ADMIN_FULL'; return this.sync.run(trigger, full, undefined, scope); }
   triggerRepository(id: string, full = false) { return this.sync.run('ADMIN_MANUAL', full, id, 'all').then(result => ({ ...result, repositoryId: id })); }

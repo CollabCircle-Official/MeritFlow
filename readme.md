@@ -11,6 +11,7 @@ MeritFlow is the technical project name for CollabCircle's Contribution Tracking
 - Admin-reviewed idea contributions linked to synchronized members and projects. Approved ideas use a capped 1/2/4/5-point adoption rubric; rejected and void ideas never affect public analytics.
 - Period-aware dashboard, leaderboard, ranking, percentage shares, streaks, project breakdowns, member analytics, and activity timelines.
 - Automatic GitHub organization-member synchronization with GitHub as the source of truth.
+- Contribution ingestion covers merged PRs, PR mergers, submitted reviews, review comments, issue lifecycle actions, issue comments, direct commits, and approved idea contributions with idempotent external event IDs.
 - Protected Admin Panel for team identity, repository governance, sync diagnostics, scoring configuration, and audit CSV exports.
 - Idea Contributions workspace for recording, approving, rejecting, and soft-voiding project ideas without additional GitHub API requests.
 - Responsive executive UI with an ivory canvas, ink typography, terracotta primary actions, teal status accents, sticky navigation, and a consistent footer.

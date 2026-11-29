@@ -6,6 +6,8 @@ Create a Neon PostgreSQL database and retain the existing `DATABASE_URL` and `DI
 
 The local workspace keeps the configured `GITHUB_TOKEN`, `GITHUB_PERSONAL_REPO_TOKEN`, `GITHUB_PERSONAL_REPO_ALLOWLIST`, and `ADMIN_SECRET_KEY` private. For deployment, provide those values through Render's secret environment variables; never commit them to source control. `GITHUB_TOKEN` and `GITHUB_ORG` are required before running an organization sync; personal sync requires both the personal repository token and its allowlist.
 
+For complete activity ingestion, each GitHub token must have read access to repository metadata, contents, pull requests/reviews, and issues/comments for the repositories it is responsible for. Without the relevant read permission, the sync records a partial result instead of fabricating missing activity.
+
 ## Vercel frontend
 
 Import the repository into Vercel with root directory `frontend`. Build with `npm run build` and set `NEXT_PUBLIC_API_URL` to the Render API URL including `/api`. Add the Vercel origin to `FRONTEND_URL`.
