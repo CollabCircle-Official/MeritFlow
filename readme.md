@@ -5,6 +5,7 @@ MeritFlow is the technical project name for CollabCircle's Contribution Tracking
 ## Product capabilities
 
 - Twice-daily GitHub synchronization at 07:00 and 18:00 Asia/Dhaka.
+- Multi-source repository synchronization: `GITHUB_TOKEN` covers the organization, while optional `GITHUB_PERSONAL_REPO_TOKEN` covers repositories authorized by a personal fine-grained token. Organization membership remains sourced only from the organization token.
 - Full historical backfills and protected manual sync controls.
 - Merged PR, direct commit, issue, impact-bonus, bot-filtering, anti-double-counting, and daily-cap scoring rules.
 - Admin-reviewed idea contributions linked to synchronized members and projects. Approved ideas use a capped 1/2/4/5-point adoption rubric; rejected and void ideas never affect public analytics.

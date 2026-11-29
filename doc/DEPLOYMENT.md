@@ -2,9 +2,9 @@
 
 ## Neon and Render backend
 
-Create a Neon PostgreSQL database and retain the existing `DATABASE_URL` and `DIRECT_URL` values. In Render, create a Node web service rooted at `backend`, run `npm install && npx prisma generate && npx prisma db push && npm run build`, and start with `npm start`. Set `PORT` (Render supplies it), `GITHUB_TOKEN`, `GITHUB_ORG`, `ADMIN_SECRET_KEY`, `FRONTEND_URL`, and `TZ=Asia/Dhaka`. The service binds to `0.0.0.0` and exposes `/api/health`.
+Create a Neon PostgreSQL database and retain the existing `DATABASE_URL` and `DIRECT_URL` values. In Render, create a Node web service rooted at `backend`, run `npm install && npx prisma generate && npx prisma db push && npm run build`, and start with `npm start`. Set `PORT` (Render supplies it), `GITHUB_TOKEN`, `GITHUB_ORG`, `ADMIN_SECRET_KEY`, `FRONTEND_URL`, and `TZ=Asia/Dhaka`. Optionally set `GITHUB_PERSONAL_REPO_TOKEN` for additional authorized personal repositories. The service binds to `0.0.0.0` and exposes `/api/health`.
 
-The local workspace keeps the configured `GITHUB_TOKEN` and `ADMIN_SECRET_KEY` private. For deployment, provide those values through Render's secret environment variables; never commit them to source control. Both are required before running a GitHub sync or using the protected admin panel.
+The local workspace keeps the configured `GITHUB_TOKEN`, optional `GITHUB_PERSONAL_REPO_TOKEN`, and `ADMIN_SECRET_KEY` private. For deployment, provide those values through Render's secret environment variables; never commit them to source control. `GITHUB_TOKEN` and `GITHUB_ORG` are required before running a GitHub sync; the personal repository token is optional.
 
 ## Vercel frontend
 
