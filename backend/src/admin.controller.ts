@@ -16,7 +16,12 @@ import { Response } from "express";
 import { AdminService } from "./admin.service";
 import { PrismaService } from "./prisma.service";
 import { periodRange } from "./date.util";
-import { CreateIdeaDto, UpdateIdeaDto, UpdateMemberDto } from "./admin.dto";
+import {
+  CreateIdeaDto,
+  ReviewIdeaDto,
+  UpdateIdeaDto,
+  UpdateMemberDto,
+} from "./admin.dto";
 
 @Controller("api/admin")
 export class AdminController {
@@ -140,13 +145,20 @@ export class AdminController {
     this.guard(key);
     return this.admin.updateIdea(id, body);
   }
-  @Post("ideas/:id/void") voidIdea(
+  @Post("ideas/:id/review") reviewIdea(
     @Headers("x-admin-key") key: string,
     @Param("id") id: string,
-    @Body() body: { reviewNote?: string },
+    @Body() body: ReviewIdeaDto,
   ) {
     this.guard(key);
-    return this.admin.voidIdea(id, body?.reviewNote);
+    return this.admin.reviewIdea(id, body);
+  }
+  @Delete("ideas/:id") deleteIdea(
+    @Headers("x-admin-key") key: string,
+    @Param("id") id: string,
+  ) {
+    this.guard(key);
+    return this.admin.deleteIdea(id);
   }
   @Get("export/csv") async csv(
     @Headers("x-admin-key") key: string,
