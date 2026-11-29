@@ -10,7 +10,7 @@ export class AdminController {
   constructor(private admin: AdminService, private db: PrismaService) {}
   private guard(key?: string) { if (!key || key !== process.env.ADMIN_SECRET_KEY) throw new UnauthorizedException('Invalid admin key'); }
   @Post('auth/verify') verify(@Headers('x-admin-key') key: string) { this.guard(key); return { valid: true }; }
-  @Post('sync') sync(@Headers('x-admin-key') key: string, @Query('fullBackfill') full?: string) { this.guard(key); return this.admin.trigger(full === 'true'); }
+  @Post('sync') sync(@Headers('x-admin-key') key: string, @Query('fullBackfill') full?: string, @Query('source') source: 'organization' | 'personal' | 'all' = 'all') { this.guard(key); if (!['organization', 'personal', 'all'].includes(source)) throw new BadRequestException('Invalid sync source.'); return this.admin.trigger(source, full === 'true'); }
   @Get('sync-logs') logs(@Headers('x-admin-key') key: string) { this.guard(key); return this.admin.logs(); }
   @Get('system-config') async config(@Headers('x-admin-key') key: string) { this.guard(key); const config = await this.db.systemConfig.upsert({ where: { id: 'default' }, create: { id: 'default', scoringWeights: {} }, update: {} }); return { ...config, orgName: process.env.GITHUB_ORG || config.orgName }; }
   @Patch('system-config') updateConfig(@Headers('x-admin-key') key: string, @Body() body: any) { this.guard(key); return this.db.systemConfig.update({ where: { id: 'default' }, data: { syncMorningCron: body.syncMorningCron, syncEveningCron: body.syncEveningCron, scoringWeights: body.scoringWeights } }); }

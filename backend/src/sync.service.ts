@@ -7,7 +7,8 @@ import { dedupeExternal } from './sync.util';
 import { dhakaDayRange } from './date.util';
 
 type GitHubClient = InstanceType<typeof Octokit>;
-type RepositorySource = { client: GitHubClient; owner: string; repository: any };
+type RepositorySource = { client: GitHubClient; owner: string; repository: any; source: 'ORGANIZATION' | 'PERSONAL' };
+type SyncScope = 'organization' | 'personal' | 'all';
 
 @Injectable()
 export class SyncService {
@@ -44,8 +45,8 @@ export class SyncService {
     return this.db.member.findFirst({ where: { OR: [{ githubUsername: login || '' }, { gitEmails: { has: email || '' } }] } });
   }
 
-  private async syncRepository(octokit: GitHubClient, githubRepo: any, owner: string, full: boolean, onlyRepositoryId: string|undefined, weights: ScoringWeights) {
-    const repo = await this.db.repository.upsert({ where: { githubRepoId: githubRepo.id }, create: { githubRepoId: githubRepo.id, name: githubRepo.name, fullName: githubRepo.full_name, description: githubRepo.description, isPrivate: githubRepo.private, defaultBranch: githubRepo.default_branch || 'main', isAvailable: true }, update: { name: githubRepo.name, description: githubRepo.description, isPrivate: githubRepo.private, defaultBranch: githubRepo.default_branch || 'main', isAvailable: true } });
+  private async syncRepository(octokit: GitHubClient, githubRepo: any, owner: string, source: 'ORGANIZATION' | 'PERSONAL', full: boolean, onlyRepositoryId: string|undefined, weights: ScoringWeights) {
+    const repo = await this.db.repository.upsert({ where: { githubRepoId: githubRepo.id }, create: { githubRepoId: githubRepo.id, name: githubRepo.name, fullName: githubRepo.full_name, description: githubRepo.description, isPrivate: githubRepo.private, defaultBranch: githubRepo.default_branch || 'main', isAvailable: true, source }, update: { name: githubRepo.name, description: githubRepo.description, isPrivate: githubRepo.private, defaultBranch: githubRepo.default_branch || 'main', isAvailable: true, source } });
     if (onlyRepositoryId && repo.id !== onlyRepositoryId) return 0;
     if (!repo.isTracked && !full && !onlyRepositoryId) return 0;
     const sinceDate = full || !repo.lastSyncedAt ? undefined : new Date(repo.lastSyncedAt.getTime() - 15 * 60 * 1000);
@@ -83,47 +84,25 @@ export class SyncService {
     await this.db.repository.update({ where: { id: repo.id }, data: { lastSyncedAt: new Date() } }); return processed;
   }
 
-  async run(trigger: 'CRON_MORNING'|'CRON_EVENING'|'ADMIN_MANUAL', full = false, onlyRepositoryId?: string) {
-    if (trigger === 'ADMIN_MANUAL' && Date.now() - this.lastManualStarted < 30_000) return { status: 'cooldown' };
+  async run(trigger: 'CRON_MORNING'|'CRON_EVENING'|'ADMIN_MANUAL'|'ADMIN_ORGANIZATION'|'ADMIN_PERSONAL'|'ADMIN_FULL', full = false, onlyRepositoryId?: string, scope: SyncScope = 'all') {
+    if (trigger.startsWith('ADMIN_') && Date.now() - this.lastManualStarted < 30_000) return { status: 'cooldown' };
     if (this.running) return { status: 'already_running' };
-    this.running = true; const started = Date.now(); let processed = 0; let reposCompleted = 0; if (trigger === 'ADMIN_MANUAL') this.lastManualStarted = started;
+    this.running = true; const started = Date.now(); let processed = 0; let reposCompleted = 0; if (trigger.startsWith('ADMIN_')) this.lastManualStarted = started;
     try {
-      if (!process.env.GITHUB_TOKEN || !process.env.GITHUB_ORG) throw new Error('GITHUB_TOKEN and GITHUB_ORG are required for sync');
-      const organizationClient = new Octokit({ auth: process.env.GITHUB_TOKEN });
+      const includeOrganization = scope === 'organization' || scope === 'all'; const includePersonal = scope === 'personal' || scope === 'all';
+      if (includeOrganization && (!process.env.GITHUB_TOKEN || !process.env.GITHUB_ORG)) throw new Error('GITHUB_TOKEN and GITHUB_ORG are required for organization sync');
+      if (includePersonal && scope === 'personal' && !process.env.GITHUB_PERSONAL_REPO_TOKEN) throw new Error('GITHUB_PERSONAL_REPO_TOKEN is required for personal repository sync');
+      const organizationClient = includeOrganization ? new Octokit({ auth: process.env.GITHUB_TOKEN }) : null;
       const config = await this.db.systemConfig.upsert({ where: { id: 'default' }, create: { id: 'default', scoringWeights: {} }, update: {} });
       const weights = (config.scoringWeights || {}) as ScoringWeights;
-      const memberSync = await this.syncOrganizationMembers(organizationClient);
-      const organizationRepositories: any[] = dedupeExternal(await organizationClient.paginate(organizationClient.repos.listForOrg, { org: process.env.GITHUB_ORG, per_page: 100, type: 'all' } as any));
-      const sources: RepositorySource[] = organizationRepositories.map(repository => ({ client: organizationClient, owner: process.env.GITHUB_ORG as string, repository }));
-      if (process.env.GITHUB_PERSONAL_REPO_TOKEN) {
-        const personalClient = new Octokit({ auth: process.env.GITHUB_PERSONAL_REPO_TOKEN });
-        const personalAccount = await personalClient.users.getAuthenticated();
-        const personalRepositories: any[] = await personalClient.paginate(personalClient.repos.listForAuthenticatedUser, { visibility: 'all', affiliation: 'owner,collaborator,organization_member', per_page: 100 } as any);
-        const knownIds = new Set(sources.map(source => String(source.repository.id)));
-        for (const repository of dedupeExternal(personalRepositories)) { if (!knownIds.has(String(repository.id))) { sources.push({ client: personalClient, owner: repository.owner?.login || personalAccount.data.login, repository }); knownIds.add(String(repository.id)); } }
-      }
-      const repositories = sources;
-      const githubRepositoryIds = new Set(repositories.map(source => String(source.repository.id)));
-      const existingRepositories = await this.db.repository.findMany({ select: { id: true, githubRepoId: true } });
-      if (onlyRepositoryId) {
-        const target = existingRepositories.find(repository => repository.id === onlyRepositoryId);
-        if (!target || !githubRepositoryIds.has(String(target.githubRepoId))) {
-          if (target) await this.db.repository.update({ where: { id: target.id }, data: { isAvailable: false, isTracked: false } });
-          throw new Error('Repository no longer exists in the configured GitHub sources and cannot be resynchronized.');
-        }
-      } else {
-        const staleIds = existingRepositories.filter(repository => !githubRepositoryIds.has(String(repository.githubRepoId))).map(repository => repository.id);
-        if (staleIds.length) await this.db.repository.updateMany({ where: { id: { in: staleIds } }, data: { isTracked: false, isAvailable: false } });
-      }
-      const errors: string[] = [];
-      for (const source of repositories) {
-        try { processed += await this.syncRepository(source.client, source.repository, source.owner, full, onlyRepositoryId, weights); reposCompleted++; }
-        catch (error: any) { const message = `${source.repository.full_name}: ${error.message}`; errors.push(message); this.log.error(`Repository sync failed: ${message}`); if (onlyRepositoryId) throw error; }
-      }
-      const status = errors.length ? 'PARTIAL' as const : 'SUCCESS' as const;
-      const logResult = { status, reposScanned: onlyRepositoryId ? reposCompleted : repositories.length, recordsProcessed: processed, durationMs: Date.now() - started, ...(errors.length ? { errorMessage: errors.join(' | ') } : {}) };
-      await this.db.syncLog.create({ data: { triggerType: trigger, ...logResult } });
-      return { ...logResult, membersDiscovered: memberSync.discovered, membersDeparted: memberSync.departed, personalRepositories: repositories.length - organizationRepositories.length };
+      const memberSync = organizationClient ? await this.syncOrganizationMembers(organizationClient) : { discovered: 0, departed: 0 };
+      const sources: RepositorySource[] = [];
+      if (organizationClient) { const repositories: any[] = dedupeExternal(await organizationClient.paginate(organizationClient.repos.listForOrg, { org: process.env.GITHUB_ORG, per_page: 100, type: 'all' } as any)); sources.push(...repositories.map(repository => ({ client: organizationClient, owner: process.env.GITHUB_ORG as string, repository, source: 'ORGANIZATION' as const }))); }
+      if (includePersonal && process.env.GITHUB_PERSONAL_REPO_TOKEN) { const personalClient = new Octokit({ auth: process.env.GITHUB_PERSONAL_REPO_TOKEN }); const personalAccount = await personalClient.users.getAuthenticated(); const personalRepositories: any[] = await personalClient.paginate(personalClient.repos.listForAuthenticatedUser, { visibility: 'all', affiliation: 'owner,collaborator,organization_member', per_page: 100 } as any); const knownIds = new Set(sources.map(source => String(source.repository.id))); for (const repository of dedupeExternal(personalRepositories)) { if (!knownIds.has(String(repository.id))) { sources.push({ client: personalClient, owner: repository.owner?.login || personalAccount.data.login, repository, source: 'PERSONAL' }); knownIds.add(String(repository.id)); } } }
+      const existingRepositories = await this.db.repository.findMany({ select: { id: true, githubRepoId: true, source: true } }); const visibleSources = scope === 'all' ? ['ORGANIZATION', 'PERSONAL'] : [scope === 'personal' ? 'PERSONAL' : 'ORGANIZATION']; const visibleIds = new Set(sources.map(source => String(source.repository.id)));
+      if (onlyRepositoryId) { const target = existingRepositories.find(repository => repository.id === onlyRepositoryId); if (!target || !visibleIds.has(String(target.githubRepoId))) { if (target) await this.db.repository.update({ where: { id: target.id }, data: { isAvailable: false, isTracked: false } }); throw new Error('Repository no longer exists in the selected GitHub source and cannot be resynchronized.'); } } else { const staleIds = existingRepositories.filter(repository => visibleSources.includes(repository.source) && !visibleIds.has(String(repository.githubRepoId))).map(repository => repository.id); if (staleIds.length) await this.db.repository.updateMany({ where: { id: { in: staleIds } }, data: { isTracked: false, isAvailable: false } }); }
+      const errors: string[] = []; for (const source of sources) { try { processed += await this.syncRepository(source.client, source.repository, source.owner, source.source, full, onlyRepositoryId, weights); reposCompleted++; } catch (error: any) { const message = `${source.repository.full_name}: ${error.message}`; errors.push(message); this.log.error(`Repository sync failed: ${message}`); if (onlyRepositoryId) throw error; } }
+      const status = errors.length ? 'PARTIAL' as const : 'SUCCESS' as const; const logResult = { status, reposScanned: onlyRepositoryId ? reposCompleted : sources.length, recordsProcessed: processed, durationMs: Date.now() - started, ...(errors.length ? { errorMessage: errors.join(' | ') } : {}) }; await this.db.syncLog.create({ data: { triggerType: trigger, ...logResult } }); return { ...logResult, membersDiscovered: memberSync.discovered, membersDeparted: memberSync.departed, personalRepositories: sources.filter(source => source.source === 'PERSONAL').length };
     } catch (error: any) { const result = { status: (reposCompleted > 0 ? 'PARTIAL' : 'FAILED') as 'PARTIAL'|'FAILED', reposScanned: reposCompleted, recordsProcessed: processed, durationMs: Date.now() - started, errorMessage: error.message }; await this.db.syncLog.create({ data: { triggerType: trigger, ...result } }).catch(() => undefined); this.log.error(error.message); return result; } finally { this.running = false; }
   }
 }

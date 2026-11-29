@@ -35,12 +35,20 @@ enum TriggerType {
   CRON_MORNING
   CRON_EVENING
   ADMIN_MANUAL
+  ADMIN_ORGANIZATION
+  ADMIN_PERSONAL
+  ADMIN_FULL
 }
 
 enum SyncStatus {
   SUCCESS
   PARTIAL
   FAILED
+}
+
+enum RepositorySource {
+  ORGANIZATION
+  PERSONAL
 }
 
 model Member {
@@ -60,18 +68,19 @@ model Member {
 }
 
 model Repository {
-  id            String         @id @default(cuid())
-  githubRepoId  BigInt         @unique
+  id            String           @id @default(cuid())
+  githubRepoId  BigInt           @unique
   name          String
-  fullName      String         @unique
+  fullName      String           @unique
   description   String?
-  isPrivate     Boolean        @default(false)
-  isTracked     Boolean        @default(true)
-  isAvailable   Boolean        @default(true)
-  defaultBranch String         @default("main")
+  isPrivate     Boolean          @default(false)
+  isTracked     Boolean          @default(true)
+  isAvailable   Boolean          @default(true)
+  source        RepositorySource @default(ORGANIZATION)
+  defaultBranch String           @default("main")
   lastSyncedAt  DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
   contributions Contribution[]
 
   @@index([isTracked])
