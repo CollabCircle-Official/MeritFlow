@@ -1,5 +1,8 @@
-import { ArrowUpRight } from "lucide-react";
+"use client";
+
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import PublicSectionTooltip from "./public-section-tooltips";
 type Segment = {
   id?: string;
@@ -18,20 +21,33 @@ type Props = {
   empty: string;
 };
 const colors = [
-  "#D97757",
-  "#1E8A70",
-  "#4A6FA5",
-  "#B5873C",
-  "#815A9A",
-  "#2F7F8F",
+  "#4056A1",
+  "#5E78C7",
+  "#8A6FB0",
+  "#B68C4A",
+  "#607D8B",
+  "#7C8AAB",
 ];
 export default function ProjectContributionPanel({
   title,
   segments,
   empty,
 }: Props) {
+  const [page, setPage] = useState(0);
+  const pageSize = 5;
   const total = segments.reduce((sum, item) => sum + item.value, 0);
   const ranked = [...segments].sort((a, b) => b.value - a.value);
+  const pageCount = Math.max(1, Math.ceil(ranked.length / pageSize));
+  const visibleRanked = useMemo(
+    () => ranked.slice(page * pageSize, page * pageSize + pageSize),
+    [page, ranked],
+  );
+  useEffect(() => {
+    setPage(0);
+  }, [segments]);
+  useEffect(() => {
+    if (page >= pageCount) setPage(pageCount - 1);
+  }, [page, pageCount]);
   const max = Math.max(...ranked.map((item) => item.value), 1);
   const wave = ranked.length
     ? ranked.map((item, index) => {
@@ -59,13 +75,13 @@ export default function ProjectContributionPanel({
       {!segments.length ? (
         <p className="muted p-7 text-sm">{empty}</p>
       ) : (
-        <div className="grid gap-7 p-5 sm:p-7 lg:grid-cols-[360px_1fr] lg:items-center">
-          <div className="flex min-h-[300px] items-center rounded-2xl border border-line bg-white/45 p-5">
+        <div className="p-5 sm:p-7">
+          <div className="flex min-h-[260px] items-center rounded-2xl border border-line bg-white/45 p-4 sm:min-h-[320px] sm:p-7">
             <svg
               viewBox="0 0 300 170"
               role="img"
-              aria-label="Relative project contribution landscape"
-              className="h-auto min-h-[250px] w-full"
+              aria-label="Relative project contribution graph"
+              className="h-auto min-h-[220px] w-full sm:min-h-[280px]"
             >
               <path
                 d="M35 132 Q90 50 150 132 T265 132"
@@ -120,8 +136,46 @@ export default function ProjectContributionPanel({
               </text>
             </svg>
           </div>
-          <div className="divide-y divide-line">
-            {ranked.map((segment, index) => {
+          <div className="mt-7 flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-semibold">Projects</h3>
+              <p className="muted mt-1 text-xs">
+                Showing {page * pageSize + 1}–
+                {Math.min((page + 1) * pageSize, ranked.length)} of{" "}
+                {ranked.length}
+              </p>
+            </div>
+            {pageCount > 1 && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((current) => Math.max(0, current - 1))}
+                  disabled={page === 0}
+                  aria-label="Previous projects"
+                  className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-2 text-xs font-semibold transition hover:border-azure hover:bg-azure/5 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowLeft size={14} aria-hidden="true" /> Previous
+                </button>
+                <span className="muted min-w-12 text-center text-xs">
+                  {page + 1} / {pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPage((current) => Math.min(pageCount - 1, current + 1))
+                  }
+                  disabled={page === pageCount - 1}
+                  aria-label="Next projects"
+                  className="inline-flex items-center gap-1 rounded-lg border border-line px-3 py-2 text-xs font-semibold transition hover:border-azure hover:bg-azure/5 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="mt-3 divide-y divide-line">
+            {visibleRanked.map((segment, index) => {
+              const absoluteIndex = page * pageSize + index;
               const share = total ? (segment.value / total) * 100 : 0;
               return (
                 <Link
@@ -132,7 +186,9 @@ export default function ProjectContributionPanel({
                   <div className="flex items-center gap-3">
                     <span
                       className="h-3 w-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: colors[index % colors.length] }}
+                      style={{
+                        backgroundColor: colors[absoluteIndex % colors.length],
+                      }}
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between gap-3">
@@ -148,14 +204,18 @@ export default function ProjectContributionPanel({
                           className="h-2 rounded-full"
                           style={{
                             width: `${Math.max(segment.value ? 2 : 0, (segment.value / max) * 100)}%`,
-                            backgroundColor: colors[index % colors.length],
+                            backgroundColor:
+                              colors[absoluteIndex % colors.length],
                           }}
                         />
                       </div>
                       <div className="muted mt-1 flex flex-wrap gap-x-3 text-xs">
                         <span>{share.toFixed(1)}% of total</span>
                         <span>Total {segment.totalCommits || 0} commits</span>
-                        <span>{segment.verifiedCommits || 0} verified · {segment.unverifiedCommits || 0} unverified</span>
+                        <span>
+                          {segment.verifiedCommits || 0} verified ·{" "}
+                          {segment.unverifiedCommits || 0} unverified
+                        </span>
                         {segment.value === 0 && segment.allTime ? (
                           <span>{segment.allTime.toFixed(2)} pts all time</span>
                         ) : null}

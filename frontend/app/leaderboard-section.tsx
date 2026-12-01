@@ -96,7 +96,13 @@ export default function LeaderboardSection({
                     {row.totalPoints.toFixed(2)} merit points
                   </span>
                   <span className="muted">
-                    {row.mergedPrs + row.merges + row.reviews + row.comments + row.commits + row.issues} activities · {row.reviews} reviews · {row.comments} comments
+                    {row.mergedPrs +
+                      row.merges +
+                      row.reviews +
+                      row.comments +
+                      row.commits +
+                      row.issues}{" "}
+                    activities · {row.reviews} reviews · {row.comments} comments
                   </span>
                 </div>
               </div>
@@ -134,12 +140,35 @@ export default function LeaderboardSection({
           {rankedRows.length < 5 && (
             <div className="flex flex-col gap-5 px-5 py-5 sm:px-7 lg:flex-row lg:items-center">
               <div className="flex min-w-0 items-center gap-4 lg:w-[31%]">
-                <span className="w-10 shrink-0 text-xl font-semibold text-slate-400">5th</span>
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-300 text-xs font-semibold text-slate-400">N/A</div>
-                <div className="min-w-0"><p className="font-semibold text-slate-500">N/A</p><p className="muted text-xs">No additional ranked contributor</p></div>
+                <span className="w-10 shrink-0 text-xl font-semibold text-slate-400">
+                  5th
+                </span>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-300 text-xs font-semibold text-slate-400">
+                  N/A
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-500">N/A</p>
+                  <p className="muted text-xs">
+                    No additional ranked contributor
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0 flex-1"><div className="flex justify-between gap-3 text-xs"><span className="muted">Contribution share</span><span className="muted font-semibold">N/A</span></div><div className="mt-2 h-2.5 rounded-full bg-line" /><p className="muted mt-2 text-[11px]">A fifth verified contributor will appear here when available.</p></div>
-              <div className="grid grid-cols-3 gap-2 text-center text-xs sm:grid-cols-4 lg:w-[30%]"><Metric label="PRs" value="N/A" tone="text-slate-400" /><Metric label="Commits" value="N/A" tone="text-slate-400" /><Metric label="Issues" value="N/A" tone="text-slate-400" /><Metric label="Points" value="N/A" tone="text-slate-400" /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-3 text-xs">
+                  <span className="muted">Contribution share</span>
+                  <span className="muted font-semibold">N/A</span>
+                </div>
+                <div className="mt-2 h-2.5 rounded-full bg-line" />
+                <p className="muted mt-2 text-[11px]">
+                  A fifth verified contributor will appear here when available.
+                </p>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center text-xs sm:grid-cols-4 lg:w-[30%]">
+                <Metric label="PRs" value="N/A" tone="text-slate-400" />
+                <Metric label="Commits" value="N/A" tone="text-slate-400" />
+                <Metric label="Issues" value="N/A" tone="text-slate-400" />
+                <Metric label="Points" value="N/A" tone="text-slate-400" />
+              </div>
             </div>
           )}
         </div>
