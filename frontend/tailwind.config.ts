@@ -10,7 +10,7 @@ export default {
         line: "#273449",
         azure: "#2563EB",
         emerald: "#16A34A",
-        ink: "#F8FAFC",
+        ink: "#E5E7EB",
         lavender: "#475569",
       },
     },
