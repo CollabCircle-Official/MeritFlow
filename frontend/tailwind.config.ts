@@ -5,12 +5,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#F7F8FA",
-        card: "#FFFFFF",
-        line: "#E2E8F0",
+        canvas: "#0B0F14",
+        card: "#111827",
+        line: "#273449",
         azure: "#2563EB",
         emerald: "#16A34A",
-        ink: "#0B0F14",
+        ink: "#F8FAFC",
         lavender: "#475569",
       },
     },

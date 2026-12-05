@@ -88,8 +88,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className={merriweather.className}>
         <header
-          className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_4px_18px_rgba(11,15,20,.06)]"
-          style={{ backgroundColor: "#FFFFFF" }}
+          className="sticky top-0 z-20 border-b border-[#273449] bg-[#0B0F14] shadow-[0_4px_18px_rgba(0,0,0,.22)]"
+          style={{ backgroundColor: "#0B0F14" }}
         >
           <div className="relative mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-5 sm:py-4 max-sm:flex-wrap max-sm:justify-center">
             <Link
@@ -126,7 +126,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {children}
-        <footer className="mt-16 border-t border-[#E2E8F0] bg-[#FFFFFF]/80">
+        <footer className="mt-16 border-t border-[#273449] bg-[#0B0F14]">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="font-semibold">MeritFlow</p>
             {visibleFooterLinks.length > 0 && (

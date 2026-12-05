@@ -62,7 +62,7 @@ export default function Members() {
               GitHub.
             </p>
           </div>
-          <div className="rounded-2xl border border-line bg-white/60 px-4 py-3 shadow-sm">
+          <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 shadow-sm">
             <p className="text-2xl font-semibold">{members.length}</p>
             <p className="muted text-xs">active members</p>
           </div>
