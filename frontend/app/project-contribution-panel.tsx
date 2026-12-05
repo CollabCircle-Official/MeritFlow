@@ -49,21 +49,17 @@ export default function ProjectContributionPanel({
     if (page >= pageCount) setPage(pageCount - 1);
   }, [page, pageCount]);
   const max = Math.max(...ranked.map((item) => item.value), 1);
-  const wave = ranked.length
-    ? ranked.map((item, index) => {
-        const angle = -90 + (index / Math.max(ranked.length - 1, 1)) * 180;
-        const radius = 70 + (item.value / max) * 34;
-        const x = 150 + Math.cos((angle * Math.PI) / 180) * radius;
-        const y = 132 + Math.sin((angle * Math.PI) / 180) * radius;
-        return {
-          ...item,
-          x,
-          y,
-          color: colors[index % colors.length],
-          share: total ? (item.value / total) * 100 : 0,
-        };
-      })
-    : [];
+  let accumulatedShare = 0;
+  const donutGradient = total
+    ? ranked
+        .map((item, index) => {
+          const share = (item.value / total) * 100;
+          const start = accumulatedShare;
+          accumulatedShare += share;
+          return `${colors[index % colors.length]} ${start}% ${accumulatedShare}%`;
+        })
+        .join(", ")
+    : "#DDE2EC 0% 100%";
   return (
     <section className="panel overflow-hidden">
       <div className="border-b border-line px-5 py-5 sm:px-7">
@@ -76,65 +72,23 @@ export default function ProjectContributionPanel({
         <p className="muted p-7 text-sm">{empty}</p>
       ) : (
         <div className="p-5 sm:p-7">
-          <div className="flex min-h-[260px] items-center rounded-2xl border border-line bg-white/45 p-4 sm:min-h-[320px] sm:p-7">
-            <svg
-              viewBox="0 0 300 170"
+          <div className="mx-auto flex h-[220px] w-full max-w-3xl items-center justify-center px-2 py-2 sm:h-[270px] sm:px-4 sm:py-3">
+            <div
               role="img"
-              aria-label="Relative project contribution graph"
-              className="h-auto min-h-[220px] w-full sm:min-h-[280px]"
+              aria-label="Project contribution share donut chart"
+              className="relative h-48 w-48 rounded-full p-6 shadow-[0_18px_38px_rgba(64,86,161,.18)] sm:h-56 sm:w-56 sm:p-7"
+              style={{ background: `conic-gradient(${donutGradient})` }}
             >
-              <path
-                d="M35 132 Q90 50 150 132 T265 132"
-                fill="none"
-                stroke="#E4DED4"
-                strokeWidth="2"
-              />
-              <path
-                d="M62 132 Q105 82 150 132 T238 132"
-                fill="none"
-                stroke="#E4DED4"
-                strokeWidth="1.5"
-                strokeDasharray="4 5"
-              />
-              {wave.map((item) => (
-                <g key={item.label}>
-                  <line
-                    x1="150"
-                    y1="132"
-                    x2={item.x}
-                    y2={item.y}
-                    stroke={item.color}
-                    strokeOpacity=".3"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx={item.x}
-                    cy={item.y}
-                    r={Math.max(5, 5 + (item.value / max) * 7)}
-                    fill={item.color}
-                  />
-                  <text
-                    x={item.x}
-                    y={item.y - 12}
-                    textAnchor="middle"
-                    fontSize="9"
-                    fill="#687386"
-                  >
-                    {item.share.toFixed(0)}%
-                  </text>
-                </g>
-              ))}
-              <circle cx="150" cy="132" r="5" fill="#172033" />
-              <text
-                x="150"
-                y="158"
-                textAnchor="middle"
-                fontSize="10"
-                fill="#687386"
-              >
-                {total.toFixed(2)} total points
-              </text>
-            </svg>
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-white/70 bg-card/95 text-center shadow-[inset_0_1px_8px_rgba(24,32,51,.08)]">
+                <span className="muted text-[10px] font-semibold uppercase tracking-[.14em]">
+                  Project mix
+                </span>
+                <strong className="mt-1 text-xl tracking-tight text-ink sm:text-2xl">
+                  {total.toFixed(2)}
+                </strong>
+                <span className="muted text-[10px]">total points</span>
+              </div>
+            </div>
           </div>
           <div className="mt-7 flex items-center justify-between gap-3">
             <div>

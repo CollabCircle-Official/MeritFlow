@@ -35,6 +35,13 @@ type Row = {
   issues: number;
   streak: number;
 };
+type OrganizationMember = {
+  id: string;
+  name: string;
+  githubUsername?: string;
+  designation?: string | null;
+  avatarUrl?: string | null;
+};
 type Overview = {
   totalPoints: number;
   activeContributors: number;
@@ -108,6 +115,7 @@ export default function Home() {
     commits: 0,
   });
   const [rows, setRows] = useState<Row[]>([]);
+  const [memberRows, setMemberRows] = useState<Row[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [allTimeProjects, setAllTimeProjects] = useState<Project[]>([]);
   const [timeline, setTimeline] = useState<any[]>([]);
@@ -117,14 +125,45 @@ export default function Home() {
     Promise.all([
       get<Overview>(`/dashboard/overview?period=${period}`),
       get<Row[]>(`/leaderboard?period=${period}`),
+      get<OrganizationMember[]>("/members"),
       get<Project[]>(`/projects?period=${period}`),
       get<Project[]>("/projects?period=all_time"),
       get<any[]>(`/analytics/timeline?period=${period}`),
     ])
-      .then(([o, r, p, all, t]) => {
+      .then(([o, r, members, p, all, t]) => {
         if (!cancelled) {
           setOverview(o);
           setRows(r);
+          const contributionByMember = new Map(
+            r.map((row) => [row.member.id, row]),
+          );
+          const orderedMembers = [...members].sort((a, b) => {
+            const aRow = contributionByMember.get(a.id);
+            const bRow = contributionByMember.get(b.id);
+            return (
+              (bRow?.totalPoints || 0) - (aRow?.totalPoints || 0) ||
+              a.name.localeCompare(b.name)
+            );
+          });
+          setMemberRows(
+            orderedMembers.map(
+              (member, index) =>
+                contributionByMember.get(member.id) || {
+                  rank: index + 1,
+                  rankLabel: "N/A",
+                  member,
+                  totalPoints: 0,
+                  percentage: 0,
+                  mergedPrs: 0,
+                  merges: 0,
+                  reviews: 0,
+                  comments: 0,
+                  commits: 0,
+                  issues: 0,
+                  streak: 0,
+                },
+            ),
+          );
           setProjects(p);
           setAllTimeProjects(all);
           setTimeline(t);
@@ -284,7 +323,7 @@ export default function Home() {
         <MemberContributionPanel
           title={`Contribution by member · ${selectedPeriodLabel}`}
           description=""
-          rows={rows}
+          rows={memberRows}
           empty="No contributor data for this period."
           colors={palette}
         />
