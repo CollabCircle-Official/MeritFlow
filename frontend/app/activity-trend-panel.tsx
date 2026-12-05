@@ -3,9 +3,12 @@
 import { Activity, CalendarDays, Flame, TrendingUp } from "lucide-react";
 import PublicSectionTooltip from "./public-section-tooltips";
 type Point = { date: string; points: number };
-type Props = { timeline: Point[]; periodLabel?: string };
-export default function ActivityTrendPanel({ timeline }: Props) {
-  const points = timeline.slice(-30);
+type Props = { timeline: Point[]; periodLabel?: string; isAllTime?: boolean };
+export default function ActivityTrendPanel({
+  timeline,
+  isAllTime = false,
+}: Props) {
+  const points = timeline;
   const total = points.reduce((sum, item) => sum + Number(item.points), 0);
   const peak = points.reduce<Point | null>(
     (best, item) => (!best || item.points > best.points ? item : best),
@@ -17,7 +20,7 @@ export default function ActivityTrendPanel({ timeline }: Props) {
     <section className="panel overflow-hidden">
       <div className="flex flex-col justify-between gap-5 border-b border-line px-5 py-5 sm:flex-row sm:items-end sm:px-7">
         <div className="flex items-center gap-3">
-          <h2 className="text-2xl font-semibold">Daily merit velocity</h2>
+          <h2 className="text-2xl font-semibold">Contribution activity</h2>
           <PublicSectionTooltip section="velocity" />
         </div>
         <div className="grid grid-cols-3 gap-2 text-right">
@@ -25,22 +28,25 @@ export default function ActivityTrendPanel({ timeline }: Props) {
             icon={<TrendingUp size={14} />}
             label="Period total"
             value={total.toFixed(2)}
+            tone="blue"
           />
           <Summary
             icon={<CalendarDays size={14} />}
-            label="Active days"
+            label={isAllTime ? "Active months" : "Active days"}
             value={String(activeDays)}
+            tone="green"
           />
           <Summary
             icon={<Flame size={14} />}
-            label="Peak day"
+            label={isAllTime ? "Peak month" : "Peak day"}
             value={peak ? peak.points.toFixed(2) : "0.00"}
+            tone="red"
           />
         </div>
       </div>
       {points.length ? (
         <div className="p-5 sm:p-7">
-          <div className="relative h-64 border-b border-line pl-9">
+          <div className="relative h-48 border-b border-line pl-8 sm:h-56 sm:pl-9">
             <div className="pointer-events-none absolute inset-x-0 top-0 bottom-0 flex flex-col justify-between">
               <span className="border-t border-dashed border-line/70" />
               <span className="border-t border-dashed border-line/70" />
@@ -55,12 +61,12 @@ export default function ActivityTrendPanel({ timeline }: Props) {
               <span>{(max * 0.25).toFixed(1)}</span>
               <span>0</span>
             </div>
-            <div className="relative flex h-full items-end gap-1.5 sm:gap-2">
+            <div className="relative flex h-full items-end gap-1 sm:gap-2">
               {points.map((item) => {
                 const isPeak = peak?.date === item.date;
                 const value = Number(item.points);
                 const barColor =
-                  value === 0 ? "#9CA3AF" : isPeak ? "#DC2626" : "#2563EB";
+                  value === 0 ? "#334155" : isPeak ? "#DC2626" : "#2563EB";
                 return (
                   <div
                     key={item.date}
@@ -83,11 +89,16 @@ export default function ActivityTrendPanel({ timeline }: Props) {
             </div>
           </div>
           <div className="ml-9 mt-3 flex justify-between gap-3 text-[11px] text-slate-500">
-            <span>{points[0]?.date || ""}</span>
+            <span>{formatBucketLabel(points[0]?.date, isAllTime)}</span>
             <span className="hidden sm:inline">
-              {points[Math.floor(points.length / 2)]?.date || ""}
+              {formatBucketLabel(
+                points[Math.floor(points.length / 2)]?.date,
+                isAllTime,
+              )}
             </span>
-            <span>{points[points.length - 1]?.date || ""}</span>
+            <span>
+              {formatBucketLabel(points[points.length - 1]?.date, isAllTime)}
+            </span>
           </div>
         </div>
       ) : (
@@ -104,20 +115,39 @@ export default function ActivityTrendPanel({ timeline }: Props) {
     </section>
   );
 }
+function formatBucketLabel(value: string | undefined, isAllTime: boolean) {
+  if (!value) return "";
+  if (!isAllTime) return value;
+  const [year, month] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
 function Summary({
   icon,
   label,
   value,
+  tone,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
+  tone: "blue" | "green" | "red";
 }) {
+  const toneClass = {
+    blue: "border-t-blue-500 text-blue-400",
+    green: "border-t-green-500 text-green-400",
+    red: "border-t-red-500 text-red-400",
+  }[tone];
   return (
-    <div className="min-w-16 rounded-xl bg-white/60 px-2 py-2 sm:min-w-20">
-      <span className="flex justify-end text-azure">{icon}</span>
-      <p className="mt-1 text-sm font-semibold">{value}</p>
-      <p className="muted text-[10px]">{label}</p>
+    <div
+      className={`min-w-16 rounded-xl border border-slate-700/80 border-t-2 bg-slate-900/90 px-2.5 py-2 shadow-[0_8px_20px_rgba(0,0,0,.16)] sm:min-w-20 ${toneClass}`}
+    >
+      <span className="flex justify-end">{icon}</span>
+      <p className="mt-1 text-sm font-semibold text-slate-100">{value}</p>
+      <p className="mt-0.5 text-[10px] text-slate-400">{label}</p>
     </div>
   );
 }

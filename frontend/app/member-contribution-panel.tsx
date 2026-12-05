@@ -134,7 +134,7 @@ export default function MemberContributionPanel({
                 <Link
                   href={`/members/${row.member.id}`}
                   key={row.member.id}
-                  className="group block rounded-2xl border border-line bg-white/45 p-4 transition hover:-translate-y-0.5 hover:border-azure hover:shadow-sm"
+                  className="group block rounded-2xl border border-slate-700/80 bg-slate-800/75 p-4 transition hover:-translate-y-0.5 hover:border-azure hover:bg-slate-800 hover:shadow-sm"
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                     <div className="flex min-w-0 flex-1 items-center gap-3">

@@ -193,7 +193,7 @@ function Metric({
   tone: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-white/45 px-2 py-2">
+    <div className="rounded-xl border border-slate-700/80 bg-slate-800/75 px-2 py-2">
       <span className={`flex justify-center gap-1 ${tone}`}>{icon}</span>
       <p className="mt-1 font-semibold">{value}</p>
       <p className="muted text-[10px]">{label}</p>

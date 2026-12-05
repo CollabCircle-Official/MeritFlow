@@ -212,15 +212,15 @@ export default function Home() {
     <main className="public-shell mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <section className="public-hero overflow-hidden rounded-[1.75rem] text-ink">
         <div className="relative flex flex-col justify-between gap-7 p-5 sm:p-8 lg:flex-row lg:items-end lg:p-10">
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="mb-3">
               <PublicSectionTooltip section="overview" />
             </div>
-            <h1 className="max-w-2xl text-2xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="min-w-0 max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
               CollabCircle&apos;s Contribution Tracking System
             </h1>
           </div>
-          <div className="period-switcher flex w-full flex-wrap items-center gap-1.5 rounded-2xl p-1.5 sm:w-auto sm:gap-2 sm:p-2">
+          <div className="period-switcher flex w-full flex-wrap items-center gap-1.5 rounded-2xl p-1.5 sm:w-auto sm:gap-2 sm:p-2 lg:max-w-[52%] lg:justify-end">
             <button
               onClick={() => selectQuickPeriod("all_time")}
               className={`period-option rounded-xl px-3 py-2 text-xs font-semibold sm:text-sm ${period === "all_time" ? "active" : ""}`}
@@ -338,6 +338,7 @@ export default function Home() {
         <ActivityTrendPanel
           timeline={timeline}
           periodLabel={selectedPeriodLabel}
+          isAllTime={period === "all_time"}
         />
       </section>
     </main>
@@ -395,7 +396,7 @@ function Kpi({
           <p className="muted mt-2 text-xs">{detail}</p>
         </div>
         <div
-          className={`rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/[.04] ${accent}`}
+          className={`rounded-2xl bg-slate-800 p-3 shadow-sm ring-1 ring-white/10 ${accent}`}
         >
           {icon}
         </div>

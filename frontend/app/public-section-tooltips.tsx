@@ -21,7 +21,7 @@ export const publicSectionTooltips = {
   repositories:
     "This breakdown shows the verified merit points and record volume attributed to each tracked repository.",
   velocity:
-    "Daily verified merit points reveal when contribution activity occurred and which day reached the period peak.",
+    "Contribution activity shows verified merit points over time. All time uses monthly totals so the complete history stays readable; shorter periods use daily totals.",
 } as const;
 
 type PublicSection = keyof typeof publicSectionTooltips;

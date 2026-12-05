@@ -273,8 +273,9 @@ export class AppService {
       },
       select: { occurredAt: true, totalPoints: true },
     });
+    const bucketFormatter = period === "all_time" ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit" }) : null;
     const values: any = rows.reduce((a: any, x) => {
-      const d = dhakaDay(x.occurredAt);
+      const d = bucketFormatter ? bucketFormatter.format(x.occurredAt) : dhakaDay(x.occurredAt);
       a[d] ??= { date: d, points: 0 };
       a[d].points += x.totalPoints;
       return a;
