@@ -88,7 +88,7 @@ export default function Members() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search members"
-              className="w-full rounded-xl border border-line bg-white/70 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-azure"
+              className="w-full rounded-xl border border-line bg-slate-900/90 py-2.5 pl-9 pr-3 text-sm text-ink outline-none placeholder:text-slate-500 focus:border-azure"
             />
           </div>
         </div>
@@ -100,11 +100,11 @@ export default function Members() {
               <Link
                 href={`/members/${member.id}`}
                 key={member.id}
-                className="rounded-2xl border border-line bg-white/45 p-5 transition hover:-translate-y-0.5 hover:border-azure hover:shadow-sm"
+                className="rounded-2xl border border-slate-700/90 bg-slate-800/85 p-5 shadow-[0_12px_28px_rgba(0,0,0,.16)] transition hover:-translate-y-0.5 hover:border-azure hover:bg-slate-800 hover:shadow-[0_18px_34px_rgba(0,0,0,.24)]"
               >
                 <div className="flex items-start gap-3">
                   <div
-                    className="h-14 w-14 shrink-0 rounded-full bg-azure/15 bg-cover bg-center ring-2 ring-white"
+                    className="h-14 w-14 shrink-0 rounded-full bg-azure/15 bg-cover bg-center ring-2 ring-slate-500"
                     style={
                       member.avatarUrl
                         ? { backgroundImage: `url(${member.avatarUrl})` }

@@ -262,16 +262,12 @@ main > section:first-child h1 {
   );
   border-color: rgba(71, 85, 105, 0.7);
   border-top: none !important;
-  box-shadow:
-    0 18px 45px rgba(44, 39, 32, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 .public-shell .panel:hover {
-  box-shadow:
-    0 22px 52px rgba(44, 39, 32, 0.11),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.3);
 }
 .public-hero {
   position: relative;
