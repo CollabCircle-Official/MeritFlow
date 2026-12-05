@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import PublicSectionTooltip from "./public-section-tooltips";
+import DonutChart, { distinctColor } from "./donut-chart";
 
 type Row = {
   rank: number;
@@ -36,22 +37,12 @@ type Props = {
   description: string;
   rows: Row[];
   empty: string;
-  colors: string[];
 };
 
-export default function MemberContributionPanel({
-  title,
-  rows,
-  empty,
-  colors,
-}: Props) {
+export default function MemberContributionPanel({ title, rows, empty }: Props) {
   const [page, setPage] = useState(0);
   const pageSize = 3;
   const total = rows.reduce((sum, row) => sum + row.totalPoints, 0);
-  const gradient =
-    total > 0
-      ? `conic-gradient(${rows.map((row, index) => `${colors[index % colors.length]} ${(rows.slice(0, index).reduce((sum, item) => sum + item.totalPoints, 0) / total) * 100}% ${(rows.slice(0, index + 1).reduce((sum, item) => sum + item.totalPoints, 0) / total) * 100}%`).join(", ")})`
-      : "conic-gradient(#E2E8F0 0% 100%)";
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const visibleRows = rows.slice(page * pageSize, page * pageSize + pageSize);
   useEffect(() => {
@@ -73,22 +64,15 @@ export default function MemberContributionPanel({
       ) : (
         <div className="p-5 sm:p-7">
           <div className="flex h-[220px] items-center justify-center px-2 py-2 sm:h-[270px] sm:px-4 sm:py-3">
-            <div
-              role="img"
-              aria-label="Member contribution share donut chart"
-              className="relative h-48 w-48 rounded-full p-6 shadow-[0_18px_38px_rgba(64,86,161,.18)] sm:h-56 sm:w-56 sm:p-7"
-              style={{ background: gradient }}
-            >
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-white/70 bg-card/95 text-center shadow-[inset_0_1px_8px_rgba(24,32,51,.08)]">
-                <span className="muted text-[10px] font-semibold uppercase tracking-[.14em]">
-                  Member mix
-                </span>
-                <strong className="mt-1 text-xl tracking-tight text-ink sm:text-2xl">
-                  {total.toFixed(2)}
-                </strong>
-                <span className="muted text-[10px]">total points</span>
-              </div>
-            </div>
+            <DonutChart
+              centerLabel="Member mix"
+              total={total}
+              segments={rows.map((row, index) => ({
+                label: row.member.name,
+                value: row.totalPoints,
+                color: distinctColor(index),
+              }))}
+            />
           </div>
           <div className="mt-7 flex items-center justify-between gap-3">
             <div>
@@ -169,8 +153,7 @@ export default function MemberContributionPanel({
                               className="h-2 rounded-full"
                               style={{
                                 width: `${Math.min(100, row.percentage)}%`,
-                                backgroundColor:
-                                  colors[absoluteIndex % colors.length],
+                                backgroundColor: distinctColor(absoluteIndex),
                               }}
                             />
                           </div>

@@ -94,15 +94,6 @@ const labelFor = (period: Period) =>
     : period === "current_month"
       ? "This month"
       : `${months[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}`;
-const palette = [
-  "#2563EB",
-  "#16A34A",
-  "#DC2626",
-  "#EAB308",
-  "#0F172A",
-  "#64748B",
-];
-
 export default function Home() {
   const [period, setPeriod] = useState<Period>("all_time");
   const [year, setYear] = useState<number | "">("");
@@ -325,7 +316,6 @@ export default function Home() {
           description=""
           rows={memberRows}
           empty="No contributor data for this period."
-          colors={palette}
         />
         <ProjectContributionPanel
           title={`Contribution by project · ${selectedPeriodLabel}`}

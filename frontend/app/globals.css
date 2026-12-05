@@ -48,7 +48,7 @@ a {
 .panel {
   background: rgba(17, 24, 39, 0.96);
   border: 1px solid #273449;
-  border-top-color: transparent;
+  border-top: none !important;
   border-radius: 18px;
   box-shadow: 0 14px 35px rgba(11, 15, 20, 0.06);
 }
@@ -176,7 +176,7 @@ main section[class~="bg-ink"][class~="rounded-[1.75rem]"] {
   background: #0b0f14 !important;
   color: #ffffff !important;
   border-color: #1e293b;
-  border-top-color: transparent;
+  border-top: none !important;
   border-left-color: #dc2626;
   box-shadow: 0 20px 50px rgba(11, 15, 20, 0.18) !important;
 }
@@ -261,7 +261,7 @@ main > section:first-child h1 {
     rgba(17, 24, 39, 0.94)
   );
   border-color: rgba(71, 85, 105, 0.7);
-  border-top-color: transparent;
+  border-top: none !important;
   box-shadow:
     0 18px 45px rgba(44, 39, 32, 0.07),
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
@@ -278,7 +278,7 @@ main > section:first-child h1 {
   isolation: isolate;
   background: linear-gradient(120deg, #111827 0%, #0b0f14 55%, #101d35 100%);
   border: 1px solid rgba(71, 85, 105, 0.7);
-  border-top-color: transparent;
+  border-top: none !important;
   box-shadow:
     0 24px 60px rgba(44, 39, 32, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);

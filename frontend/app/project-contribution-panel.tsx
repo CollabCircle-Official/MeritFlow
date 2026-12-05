@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import PublicSectionTooltip from "./public-section-tooltips";
+import DonutChart, { distinctColor } from "./donut-chart";
 type Segment = {
   id?: string;
   label: string;
@@ -20,14 +21,6 @@ type Props = {
   segments: Segment[];
   empty: string;
 };
-const colors = [
-  "#2563EB",
-  "#16A34A",
-  "#DC2626",
-  "#EAB308",
-  "#0F172A",
-  "#64748B",
-];
 export default function ProjectContributionPanel({
   title,
   segments,
@@ -49,17 +42,6 @@ export default function ProjectContributionPanel({
     if (page >= pageCount) setPage(pageCount - 1);
   }, [page, pageCount]);
   const max = Math.max(...ranked.map((item) => item.value), 1);
-  let accumulatedShare = 0;
-  const donutGradient = total
-    ? ranked
-        .map((item, index) => {
-          const share = (item.value / total) * 100;
-          const start = accumulatedShare;
-          accumulatedShare += share;
-          return `${colors[index % colors.length]} ${start}% ${accumulatedShare}%`;
-        })
-        .join(", ")
-    : "#E2E8F0 0% 100%";
   return (
     <section className="panel overflow-hidden">
       <div className="border-b border-line px-5 py-5 sm:px-7">
@@ -73,22 +55,15 @@ export default function ProjectContributionPanel({
       ) : (
         <div className="p-5 sm:p-7">
           <div className="mx-auto flex h-[220px] w-full max-w-3xl items-center justify-center px-2 py-2 sm:h-[270px] sm:px-4 sm:py-3">
-            <div
-              role="img"
-              aria-label="Project contribution share donut chart"
-              className="relative h-48 w-48 rounded-full p-6 shadow-[0_18px_38px_rgba(64,86,161,.18)] sm:h-56 sm:w-56 sm:p-7"
-              style={{ background: `conic-gradient(${donutGradient})` }}
-            >
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-white/70 bg-card/95 text-center shadow-[inset_0_1px_8px_rgba(24,32,51,.08)]">
-                <span className="muted text-[10px] font-semibold uppercase tracking-[.14em]">
-                  Project mix
-                </span>
-                <strong className="mt-1 text-xl tracking-tight text-ink sm:text-2xl">
-                  {total.toFixed(2)}
-                </strong>
-                <span className="muted text-[10px]">total points</span>
-              </div>
-            </div>
+            <DonutChart
+              centerLabel="Project mix"
+              total={total}
+              segments={ranked.map((segment, index) => ({
+                label: segment.label,
+                value: segment.value,
+                color: distinctColor(index),
+              }))}
+            />
           </div>
           <div className="mt-7 flex items-center justify-between gap-3">
             <div>
@@ -141,7 +116,7 @@ export default function ProjectContributionPanel({
                     <span
                       className="h-3 w-3 shrink-0 rounded-full"
                       style={{
-                        backgroundColor: colors[absoluteIndex % colors.length],
+                        backgroundColor: distinctColor(absoluteIndex),
                       }}
                     />
                     <div className="min-w-0 flex-1">
@@ -158,8 +133,7 @@ export default function ProjectContributionPanel({
                           className="h-2 rounded-full"
                           style={{
                             width: `${Math.max(segment.value ? 2 : 0, (segment.value / max) * 100)}%`,
-                            backgroundColor:
-                              colors[absoluteIndex % colors.length],
+                            backgroundColor: distinctColor(absoluteIndex),
                           }}
                         />
                       </div>
