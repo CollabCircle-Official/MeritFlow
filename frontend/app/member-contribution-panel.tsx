@@ -51,7 +51,7 @@ export default function MemberContributionPanel({
   const gradient =
     total > 0
       ? `conic-gradient(${rows.map((row, index) => `${colors[index % colors.length]} ${(rows.slice(0, index).reduce((sum, item) => sum + item.totalPoints, 0) / total) * 100}% ${(rows.slice(0, index + 1).reduce((sum, item) => sum + item.totalPoints, 0) / total) * 100}%`).join(", ")})`
-      : "conic-gradient(#DDE2EC 0% 100%)";
+      : "conic-gradient(#E2E8F0 0% 100%)";
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const visibleRows = rows.slice(page * pageSize, page * pageSize + pageSize);
   useEffect(() => {

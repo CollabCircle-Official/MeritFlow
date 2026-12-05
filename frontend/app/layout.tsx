@@ -23,8 +23,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 const headerButtonStyle = {
-  backgroundColor: "#4056A1",
-  borderColor: "#4056A1",
+  backgroundColor: "#2563EB",
+  borderColor: "#2563EB",
   color: "#FFFFFF",
 };
 
@@ -88,8 +88,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body className={merriweather.className}>
         <header
-          className="sticky top-0 z-20 border-b border-[#dfe4ee] bg-[#F4F6FB] shadow-[0_4px_18px_rgba(24,38,68,.06)]"
-          style={{ backgroundColor: "#F4F6FB" }}
+          className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_4px_18px_rgba(11,15,20,.06)]"
+          style={{ backgroundColor: "#FFFFFF" }}
         >
           <div className="relative mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-5 sm:py-4 max-sm:flex-wrap max-sm:justify-center">
             <Link
@@ -126,7 +126,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {children}
-        <footer className="mt-16 border-t border-[#e4ded4] bg-[#fffaf4]/80">
+        <footer className="mt-16 border-t border-[#E2E8F0] bg-[#FFFFFF]/80">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="font-semibold">MeritFlow</p>
             {visibleFooterLinks.length > 0 && (

@@ -95,12 +95,12 @@ const labelFor = (period: Period) =>
       ? "This month"
       : `${months[Number(period.slice(5, 7)) - 1]} ${period.slice(0, 4)}`;
 const palette = [
-  "#4056A1",
-  "#5E78C7",
-  "#8A6FB0",
-  "#B68C4A",
-  "#607D8B",
-  "#7C8AAB",
+  "#2563EB",
+  "#16A34A",
+  "#DC2626",
+  "#EAB308",
+  "#0F172A",
+  "#64748B",
 ];
 
 export default function Home() {

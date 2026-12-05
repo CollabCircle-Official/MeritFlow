@@ -27,7 +27,7 @@ export default async function Project({
           <div
             className="mx-auto mt-6 h-44 w-44 rounded-full"
             style={{
-              background: `conic-gradient(#4056A1 ${members.reduce((n: number, x: any) => n + x.percentage, 0)}%, #DDE2EC 0)`,
+              background: `conic-gradient(#2563EB ${members.reduce((n: number, x: any) => n + x.percentage, 0)}%, #E2E8F0 0)`,
             }}
           />
           <p className="muted mt-4 text-xs">

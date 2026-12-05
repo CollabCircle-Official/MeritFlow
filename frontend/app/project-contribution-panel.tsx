@@ -21,12 +21,12 @@ type Props = {
   empty: string;
 };
 const colors = [
-  "#4056A1",
-  "#5E78C7",
-  "#8A6FB0",
-  "#B68C4A",
-  "#607D8B",
-  "#7C8AAB",
+  "#2563EB",
+  "#16A34A",
+  "#DC2626",
+  "#EAB308",
+  "#0F172A",
+  "#64748B",
 ];
 export default function ProjectContributionPanel({
   title,
@@ -59,7 +59,7 @@ export default function ProjectContributionPanel({
           return `${colors[index % colors.length]} ${start}% ${accumulatedShare}%`;
         })
         .join(", ")
-    : "#DDE2EC 0% 100%";
+    : "#E2E8F0 0% 100%";
   return (
     <section className="panel overflow-hidden">
       <div className="border-b border-line px-5 py-5 sm:px-7">

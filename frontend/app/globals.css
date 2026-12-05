@@ -16,18 +16,18 @@ body {
   margin: 0;
   max-width: 100%;
   overflow-x: hidden;
-  background: #f4f6fb;
-  color: #172033;
+  background: #f7f8fa;
+  color: #0b0f14;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   background-image:
     radial-gradient(
       circle at 12% 0%,
-      rgba(64, 86, 161, 0.08),
+      rgba(37, 99, 235, 0.07),
       transparent 30rem
     ),
     radial-gradient(
       circle at 92% 16%,
-      rgba(182, 140, 74, 0.06),
+      rgba(22, 163, 74, 0.05),
       transparent 28rem
     );
 }
@@ -46,27 +46,24 @@ a {
   text-decoration: none;
 }
 .panel {
-  background: rgba(255, 253, 249, 0.92);
-  border: 1px solid #e4ded4;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e2e8f0;
   border-radius: 18px;
-  box-shadow: 0 14px 35px rgba(40, 32, 24, 0.06);
+  box-shadow: 0 14px 35px rgba(11, 15, 20, 0.06);
 }
 .muted {
-  color: #687386;
+  color: #64748b;
 }
 .focus-ring:focus-visible,
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgba(64, 86, 161, 0.32);
+  outline: 3px solid rgba(37, 99, 235, 0.28);
   outline-offset: 2px;
 }
-.hover\:text-white:hover {
-  color: #172033 !important;
-}
 .selection\:bg-azure::selection {
-  background: #4056a1;
+  background: #dc2626;
   color: #fff;
 }
 .brand-mark {
@@ -76,9 +73,9 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 0.7rem;
-  background: #4056a1;
+  background: #dc2626;
   color: #fff;
-  box-shadow: 0 7px 16px rgba(64, 86, 161, 0.24);
+  box-shadow: 0 7px 16px rgba(220, 38, 38, 0.22);
 }
 
 /* Editorial surfaces: reserved for the public and administrative feature bands. */
@@ -92,9 +89,9 @@ main section[class~="bg-ink"][class~="rounded-[1.75rem]"] {
     #fbf7f0 58%,
     #f2f5fb 100%
   ) !important;
-  color: #172033 !important;
-  border: 1px solid #e4ded4;
-  border-left: 4px solid #4056a1;
+  color: #0b0f14 !important;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
   border-radius: 22px;
   box-shadow: 0 18px 42px rgba(40, 32, 24, 0.08) !important;
 }
@@ -121,7 +118,7 @@ main > div[class~="bg-ink"][class~="rounded-[1.75rem]"] [class*="text-white"],
 main
   section[class~="bg-ink"][class~="rounded-[1.75rem]"]
   [class*="text-white"] {
-  color: #687386 !important;
+  color: #64748b !important;
 }
 main
   > section[class~="bg-ink"][class~="rounded-[1.75rem]"]
@@ -131,7 +128,7 @@ main
   section[class~="bg-ink"][class~="rounded-[1.75rem]"]
   [class~="bg-white/5"] {
   background: rgba(255, 255, 255, 0.62) !important;
-  border-color: #e4ded4 !important;
+  border-color: #e2e8f0 !important;
 }
 main
   > section[class~="bg-ink"][class~="rounded-[1.75rem]"]
@@ -142,14 +139,55 @@ main
 main
   section[class~="bg-ink"][class~="rounded-[1.75rem]"]
   [class~="border-white/10"] {
-  border-color: #e4ded4 !important;
+  border-color: #e2e8f0 !important;
 }
 main > section[class~="bg-ink"][class~="rounded-[1.75rem]"] [class~="bg-azure"],
 main > div[class~="bg-ink"][class~="rounded-[1.75rem]"] [class~="bg-azure"] {
-  color: #172033 !important;
+  color: #0b0f14 !important;
 }
 .reporting-stat {
-  color: #172033;
+  color: #0b0f14;
+}
+
+/* Shared dark feature bands use the same black/white foundation across public and admin surfaces. */
+main > section[class~="bg-ink"][class~="rounded-[1.75rem]"],
+main > div[class~="bg-ink"][class~="rounded-[1.75rem]"],
+main section[class~="bg-ink"][class~="rounded-[1.75rem]"] {
+  background: #0b0f14 !important;
+  color: #ffffff !important;
+  border-color: #1e293b;
+  border-left-color: #dc2626;
+  box-shadow: 0 20px 50px rgba(11, 15, 20, 0.18) !important;
+}
+main
+  > section[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class*="text-white"],
+main > div[class~="bg-ink"][class~="rounded-[1.75rem]"] [class*="text-white"],
+main
+  section[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class*="text-white"] {
+  color: #ffffff !important;
+}
+main
+  > section[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class~="bg-white/5"],
+main > div[class~="bg-ink"][class~="rounded-[1.75rem]"] [class~="bg-white/5"],
+main
+  section[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class~="bg-white/5"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+main
+  > section[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class~="border-white/10"],
+main
+  > div[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class~="border-white/10"],
+main
+  section[class~="bg-ink"][class~="rounded-[1.75rem]"]
+  [class~="border-white/10"] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 @media (max-width: 640px) {
@@ -190,17 +228,17 @@ main > section:first-child h1 {
 
 /* Public dashboard visual system: cool porcelain surfaces, restrained depth, and responsive composition. */
 .public-shell {
-  --public-ink: #172033;
-  --public-muted: #687386;
-  --public-green: #4056a1;
-  --public-coral: #b68c4a;
+  --public-ink: #0b0f14;
+  --public-muted: #64748b;
+  --public-green: #16a34a;
+  --public-coral: #dc2626;
   --public-surface: rgba(255, 253, 249, 0.76);
 }
 .public-shell .panel {
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.86),
-    rgba(255, 253, 249, 0.68)
+    rgba(255, 255, 255, 0.72)
   );
   border-color: rgba(228, 222, 212, 0.9);
   box-shadow:
@@ -217,8 +255,8 @@ main > section:first-child h1 {
 .public-hero {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(120deg, #fbfcff 0%, #f4f6fb 52%, #eef1f9 100%);
-  border: 1px solid rgba(228, 222, 212, 0.96);
+  background: linear-gradient(120deg, #ffffff 0%, #f7f8fa 52%, #eef4ff 100%);
+  border: 1px solid rgba(226, 232, 240, 0.96);
   box-shadow:
     0 24px 60px rgba(44, 39, 32, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -237,17 +275,17 @@ main > section:first-child h1 {
   height: 18rem;
   right: -5rem;
   top: -8rem;
-  background: rgba(64, 86, 161, 0.13);
+  background: rgba(37, 99, 235, 0.1);
 }
 .public-hero::after {
   width: 14rem;
   height: 14rem;
   left: 30%;
   bottom: -10rem;
-  background: rgba(182, 140, 74, 0.1);
+  background: rgba(234, 179, 8, 0.1);
 }
 .period-switcher {
-  border: 1px solid rgba(64, 86, 161, 0.22);
+  border: 1px solid rgba(37, 99, 235, 0.2);
   background: rgba(255, 255, 255, 0.62);
   box-shadow:
     0 10px 24px rgba(44, 39, 32, 0.06),
@@ -265,7 +303,7 @@ main > section:first-child h1 {
 }
 .period-option:hover {
   color: var(--public-ink);
-  background: rgba(64, 86, 161, 0.1);
+  background: rgba(37, 99, 235, 0.08);
 }
 .period-option:active {
   transform: translateY(1px);
@@ -274,17 +312,17 @@ main > section:first-child h1 {
   color: #fff;
   background: var(--public-green);
   box-shadow:
-    0 7px 16px rgba(64, 86, 161, 0.25),
+    0 7px 16px rgba(22, 163, 74, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .period-select {
   color: var(--public-ink);
-  background: rgba(241, 244, 250, 0.92);
-  box-shadow: inset 0 0 0 1px rgba(220, 226, 238, 0.9);
+  background: rgba(247, 248, 250, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 240, 0.9);
 }
 .period-select:focus-visible {
   box-shadow:
-    0 0 0 3px rgba(64, 86, 161, 0.2),
+    0 0 0 3px rgba(37, 99, 235, 0.2),
     inset 0 0 0 1px var(--public-green);
 }
 .public-shell button,
