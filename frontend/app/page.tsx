@@ -213,12 +213,12 @@ export default function Home() {
       <section className="public-hero overflow-hidden rounded-[1.75rem] text-ink">
         <div className="relative flex flex-col justify-between gap-7 p-5 sm:p-8 lg:flex-row lg:items-end lg:p-10">
           <div className="min-w-0 flex-1">
-            <div className="mb-3">
+            <div className="flex items-center gap-2">
+              <h1 className="min-w-0 max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                CollabCircle&apos;s Contribution Tracking System
+              </h1>
               <PublicSectionTooltip section="overview" />
             </div>
-            <h1 className="min-w-0 max-w-2xl text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              CollabCircle&apos;s Contribution Tracking System
-            </h1>
           </div>
           <div className="period-switcher flex w-full flex-wrap items-center gap-1.5 rounded-2xl p-1.5 sm:w-auto sm:gap-2 sm:p-2 lg:max-w-[52%] lg:justify-end">
             <button

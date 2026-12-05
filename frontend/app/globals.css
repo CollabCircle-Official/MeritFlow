@@ -281,6 +281,7 @@ main > section:first-child h1 {
 }
 .public-hero::before,
 .public-hero::after {
+  display: none;
   content: "";
   position: absolute;
   z-index: -1;

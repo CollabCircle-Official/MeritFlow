@@ -45,7 +45,7 @@ export default function PublicSectionTooltip({
       </button>
       <span
         role="tooltip"
-        className={`pointer-events-none absolute left-0 top-full z-30 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 text-left text-xs font-normal leading-5 text-slate-900 shadow-[0_12px_30px_rgba(0,0,0,.3)] transition ${open ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"}`}
+        className={`pointer-events-none absolute left-0 top-full z-30 mt-2 w-56 rounded-lg border border-slate-200 bg-white p-2.5 text-left text-[11px] font-normal leading-4 text-slate-900 shadow-[0_12px_30px_rgba(0,0,0,.3)] transition ${open ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"}`}
       >
         {publicSectionTooltips[section]}
       </span>
